@@ -16,16 +16,16 @@ app.use(express.json())
 app.use(cookieParser())
 app.use(morgan("dev"))
 app.use(cors({
-    origin:'https://snitch-zeta-nine.vercel.app/',
-    credentials:true
-}))
+  origin: 'https://snitch-zeta-nine.vercel.app',
+  credentials: true
+}));
 
 app.use(passport.initialize())
 
 passport.use(new GoogleStrategy({
     clientID: config.GOOGLE_CLIENT_ID,
     clientSecret: config.GOOGLE_CLIENT_SECRECT,
-    callbackURL: '/api/auth/google/callback'
+    callbackURL: "https://snitch-yyfu.onrender.com/api/auth/google/callback"
 },
     (_, __, profile, done) => {
         return done(null, profile)
