@@ -107,7 +107,7 @@ export async function googleAuth(req,res){
 
     res.cookie('token',token)
 
-     res.redirect('http://localhost:5173/')
+     res.redirect('https://snitch-zeta-nine.vercel.app/')
 }
 
 
