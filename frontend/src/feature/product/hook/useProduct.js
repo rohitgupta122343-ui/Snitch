@@ -14,12 +14,18 @@ export function useProduct() {
         return data.product
     }
 
-    const handleGetSellerProduct = async () => {
+   const handleGetSellerProduct = async () => {
+    try {
+        const data = await getSellerProduct();
 
-        const data = await getSellerProduct()
-        dispatch(setSellerProduct(data.products))
-        return data.products
+        console.log("SELLER API RESPONSE:", data);
+
+        dispatch(setSellerProduct(data.products || []));
+        return data.products;
+    } catch (error) {
+        console.log("SELLER API ERROR:", error.response?.data || error.message);
     }
+}
 
     const handleGetAllProduct = async () => {
         const data = await getAllProduct()
