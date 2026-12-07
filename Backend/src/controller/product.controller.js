@@ -39,41 +39,66 @@ export async function createProduct(req, res) {
 }
 
 export async function getSellerProduct(req, res) {
+    try {
+        const seller = req.user
 
-    const seller = req.user
+        const products = await productModel.find({ seller: seller._id })
 
-    const products = await productModel.find({ seller: seller._id })
-
-    res.status(200).json({
-        message: 'product fetch sucessfully',
-        success: true,
-        products
-    })
+        return res.status(200).json({
+            message: 'product fetch sucessfully',
+            success: true,
+            products
+        })
+    } catch (err) {
+        console.error('getSellerProduct error:', err)
+        return res.status(500).json({
+            message: 'Failed to fetch seller products',
+            success: false
+        })
+    }
 }
 
 export async function getAllProduct(req, res) {
+    try {
+        const product = await productModel.find()
 
-    const product = await productModel.find()
-
-    res.status(200).json({
-        message: 'Product fetch successfully',
-        product
-    })
-
+        return res.status(200).json({
+            message: 'Product fetch successfully',
+            product
+        })
+    } catch (err) {
+        console.error('getAllProduct error:', err)
+        return res.status(500).json({
+            message: 'Failed to fetch products',
+            success: false
+        })
+    }
 }
 
 export async function getProductDetails(req, res) {
+    try {
+        const productId = req.params.productId
 
-    console.log(req.params.productId)
-    const productId = req.params.productId
+        const product = await productModel.findById(productId)
 
-    const product = await productModel.findById(productId)
+        if (!product) {
+            return res.status(404).json({
+                message: 'Product not found',
+                success: false
+            })
+        }
 
-    res.status(200).json({
-        message: 'Product Fetch successfully',
-        product
-    })
-
+        return res.status(200).json({
+            message: 'Product Fetch successfully',
+            product
+        })
+    } catch (err) {
+        console.error('getProductDetails error:', err)
+        return res.status(500).json({
+            message: 'Failed to fetch product details',
+            success: false
+        })
+    }
 }
 
 export async function addProductVariant(req,res){

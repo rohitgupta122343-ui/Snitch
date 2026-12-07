@@ -13,9 +13,9 @@ const ProductCard = ({ product }) => {
   const hasImages = product.images?.length > 0
 
   const user = useSelector(state => state.auth?.user)
-  const detailUrl = user?.role === 'buyyer' || !user
-    ? `/product/details/${product._id}`
-    : `/seller/product/${product._id}`
+  const detailUrl = user?.role === 'seller'
+    ? `/seller/product/${product._id}`
+    : `/product/details/${product._id}`
 
   return (
     <div className="group relative bg-white border border-[#E8E6DF] rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(26,26,26,0.04)] hover:shadow-[0_12px_32px_rgba(26,26,26,0.08)] hover:border-[#C5A880]/60 transition-all duration-300 flex flex-col">
@@ -151,6 +151,7 @@ const EmptyState = ({ message = 'The catalogue is currently empty. Check back so
 const Home = () => {
   const user = useSelector(state => state.auth?.user)
   const product = useSelector(state => state.products?.product)
+  const productError = useSelector(state => state.products?.error)
   const { handleGetAllProduct } = useProduct()
   const [loading, setLoading] = useState(true)
 
@@ -159,18 +160,20 @@ const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [sortBy, setSortBy] = useState('featured') // featured, low-to-high, high-to-low, newest
 
+  const fetchProducts = async () => {
+    setLoading(true)
+    try {
+      await handleGetAllProduct()
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
     let isMounted = true
-    const fetchProducts = async () => {
-      try {
-        await handleGetAllProduct()
-      } catch (err) {
-        console.error('Failed to load products:', err)
-      } finally {
-        if (isMounted) setLoading(false)
-      }
-    }
-    fetchProducts()
+    handleGetAllProduct().finally(() => {
+      if (isMounted) setLoading(false)
+    })
     return () => {
       isMounted = false
     }
@@ -337,6 +340,22 @@ const Home = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
           {loading ? (
             Array.from({ length: 10 }).map((_, i) => <SkeletonCard key={i} />)
+          ) : productError ? (
+            <div className="col-span-full flex flex-col items-center justify-center py-20 gap-4 text-center bg-white border border-rose-200 rounded-2xl p-8 shadow-[0_2px_12px_rgba(26,26,26,0.03)]">
+              <p className="text-sm font-semibold text-rose-700 font-serif">
+                Unable to Load Catalogue
+              </p>
+              <p className="text-xs text-[#757470] max-w-sm leading-relaxed font-light">
+                {productError}
+              </p>
+              <button
+                type="button"
+                onClick={fetchProducts}
+                className="px-5 py-2.5 rounded-md bg-[#1A1A1A] text-white text-xs font-semibold tracking-wider uppercase hover:bg-[#2D2D2D] transition-all cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
           ) : filteredProducts.length === 0 ? (
             <EmptyState message={searchQuery ? `No pieces found matching "${searchQuery}". Clear your search to view all items.` : undefined} />
           ) : (

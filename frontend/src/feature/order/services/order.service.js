@@ -10,7 +10,7 @@ const api = axios.create({
 export async function createOrder({razorpayOrderId}){
 
     console.log(razorpayOrderId)
-    const res = await api.post('/',{razorpayOrderId})
+    const res = await api.post('',{razorpayOrderId})
     return res.data
 
 }

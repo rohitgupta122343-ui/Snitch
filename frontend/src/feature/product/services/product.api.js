@@ -11,7 +11,7 @@ const api = axios.create({
 
 export async function createProduct(formData) {
 
-    const res = await api.post('/', formData)
+    const res = await api.post('', formData)
     return res.data
 
 }
@@ -25,7 +25,7 @@ export async function getSellerProduct() {
 
 export async function getAllProduct() {
 
-    const res = await api.get('/')
+    const res = await api.get('')
 
     return res.data
 }

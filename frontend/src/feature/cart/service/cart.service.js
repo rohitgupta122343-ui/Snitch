@@ -18,7 +18,7 @@ export const addItem = async({productId,variantId,quantity = 1}) => {
 
 export const getCart = async()=>{
 
-    const res = await api.get('/')
+    const res = await api.get('')
 
     return res.data
 

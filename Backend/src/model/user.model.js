@@ -25,8 +25,8 @@ const userSchema = new mongoose.Schema({
     },
     role:{
         type:String,
-        enum:['buyyer','seller'],
-        default:'buyyer'
+        enum:['buyer','seller'],
+        default:'buyer'
     },
     googleId:{
         type:String

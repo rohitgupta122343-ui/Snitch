@@ -32,7 +32,7 @@ const Login = () => {
       password: formData.password
     });
 
-    if (loggedUser?.role === 'buyyer') {
+    if (loggedUser?.role === 'buyer') {
       navigate('/');
     } else if (loggedUser?.role === 'seller') {
       navigate('/seller/dashboard');

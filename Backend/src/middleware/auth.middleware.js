@@ -8,8 +8,8 @@ export async function authenticateUser(req,res,next) {
     const token = req.cookies.token
 
     if(!token){
-        return res.status(400).json({
-            message : 'Authorized'
+        return res.status(401).json({
+            message : 'Unauthorized'
         })
     }
 
@@ -30,6 +30,9 @@ export async function authenticateUser(req,res,next) {
 
     } catch (err) {
         console.log(err)
+        return res.status(401).json({
+            message : 'Unauthorized'
+        })
     }
 
 }

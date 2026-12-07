@@ -1,6 +1,6 @@
 
 import { createProduct, getSellerProduct, getAllProduct, getProductDetails,addProductVariant } from "../services/product.api";
-import { setSellerProduct, setProduct, setProductDetails } from "../state/product.slices";
+import { setSellerProduct, setProduct, setProductDetails, setLoading, setError } from "../state/product.slices";
 import { useDispatch } from 'react-redux'
 
 
@@ -9,34 +9,73 @@ export function useProduct() {
     const dispatch = useDispatch()
 
     const handleCreateProduct = async (FormData) => {
-
-        const data = await createProduct(FormData)
-        return data.product
+        try {
+            dispatch(setError(null))
+            const data = await createProduct(FormData)
+            return data.product
+        } catch (error) {
+            const message = error.response?.data?.message || error.message || 'Failed to create product'
+            dispatch(setError(message))
+            throw error
+        }
     }
 
    const handleGetSellerProduct = async () => {
     try {
+        dispatch(setLoading(true))
+        dispatch(setError(null))
         const data = await getSellerProduct();
 
-        console.log("SELLER API RESPONSE:", data);
+        if (!data || typeof data !== 'object' || !Array.isArray(data.products)) {
+            throw new Error('Invalid seller products response from server');
+        }
 
-        dispatch(setSellerProduct(data.products || []));
+        dispatch(setSellerProduct(data.products));
         return data.products;
     } catch (error) {
-        console.log("SELLER API ERROR:", error.response?.data || error.message);
+        const message = error.response?.data?.message || error.message || 'Failed to fetch seller products';
+        dispatch(setError(message));
+        dispatch(setSellerProduct([]));
+        return [];
+    } finally {
+        dispatch(setLoading(false));
     }
 }
 
     const handleGetAllProduct = async () => {
-        const data = await getAllProduct()
-        dispatch(setProduct(data.product))
+        try {
+            dispatch(setLoading(true))
+            dispatch(setError(null))
+            const data = await getAllProduct()
+
+            if (!data || typeof data !== 'object' || !Array.isArray(data.product)) {
+                throw new Error('Invalid products response from server')
+            }
+
+            dispatch(setProduct(data.product))
+            return data.product
+        } catch (error) {
+            const message = error.response?.data?.message || error.message || 'Failed to fetch products'
+            dispatch(setError(message))
+            dispatch(setProduct([]))
+            return []
+        } finally {
+            dispatch(setLoading(false))
+        }
     }
 
     const handleGetProductDetails = async (productId) => {
-
-        const data = await getProductDetails(productId)
-        dispatch(setProductDetails(data.product))
-        return data.product
+        try {
+            dispatch(setError(null))
+            const data = await getProductDetails(productId)
+            dispatch(setProductDetails(data?.product || null))
+            return data?.product || null
+        } catch (error) {
+            const message = error.response?.data?.message || error.message || 'Failed to fetch product details'
+            dispatch(setError(message))
+            dispatch(setProductDetails(null))
+            return null
+        }
     }
 
     const handleAddProductVariant = async(productId,newProductVariant)=>{

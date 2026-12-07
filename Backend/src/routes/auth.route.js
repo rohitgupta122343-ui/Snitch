@@ -17,7 +17,7 @@ authRouter.get('/google',
 )
 
 authRouter.get('/google/callback',
-    passport.authenticate('google',{ session:false,failureRedirect:"https://snitch-zeta-nine.vercel.app/login"}),googleAuth
+    passport.authenticate('google',{ session:false,failureRedirect:`${process.env.CLIENT_URL || "https://snitch-zeta-nine.vercel.app"}/login`}),googleAuth
 )
 
 export default authRouter

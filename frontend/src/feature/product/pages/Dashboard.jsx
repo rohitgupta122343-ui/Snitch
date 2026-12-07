@@ -138,9 +138,26 @@ const EmptyState = () => (
 const Dashboard = () => {
   const { handleGetSellerProduct } = useProduct()
   const sellerProduct = useSelector(state => state.products.sellerProduct)
+  const productError = useSelector(state => state.products.error)
+  const [loading, setLoading] = useState(true)
+
+  const fetchSellerProducts = async () => {
+    setLoading(true)
+    try {
+      await handleGetSellerProduct()
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    handleGetSellerProduct()
+    let isMounted = true
+    handleGetSellerProduct().finally(() => {
+      if (isMounted) setLoading(false)
+    })
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   const totalProducts = sellerProduct?.length ?? 0
@@ -237,8 +254,33 @@ const Dashboard = () => {
           />
         </div>
 
-        {/* ── Product Grid / Empty ── */}
-        {totalProducts === 0 ? (
+        {/* ── Product Grid / Loading / Error / Empty ── */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="bg-white border border-[#E8E6DF] rounded-xl overflow-hidden animate-pulse flex flex-col">
+                <div className="aspect-[4/3] bg-[#F5F4EE]" />
+                <div className="p-5 flex flex-col gap-3">
+                  <div className="h-4 bg-[#EAE8E2] rounded w-3/4" />
+                  <div className="h-3 bg-[#EAE8E2] rounded w-full" />
+                  <div className="h-3 bg-[#EAE8E2] rounded w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : productError ? (
+          <div className="flex flex-col items-center justify-center py-20 text-center gap-4 bg-white border border-rose-200 rounded-2xl p-8 shadow-xs">
+            <h3 className="text-lg font-semibold text-rose-700 font-serif">Unable to Load Seller Products</h3>
+            <p className="text-xs text-[#757470] max-w-sm leading-relaxed font-light">{productError}</p>
+            <button
+              type="button"
+              onClick={fetchSellerProducts}
+              className="px-6 py-2.5 rounded-md bg-[#1A1A1A] text-white text-xs font-semibold tracking-wider uppercase hover:bg-[#2D2D2D] transition-all cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : totalProducts === 0 ? (
           <EmptyState />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">

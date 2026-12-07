@@ -34,7 +34,7 @@ export const routes = createBrowserRouter([
     },
     {
         path:'/cart',
-        element:<Protected role="buyyer"><Cart/></Protected>
+        element:<Protected role="buyer"><Cart/></Protected>
     },
     {
         path:'/order-success',
